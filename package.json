@@ -1,6 +1,6 @@
 {
   "name": "capsule-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Studio local de voix off et de podcasts à deux voix avec l’API Fish Audio.",
   "type": "module",

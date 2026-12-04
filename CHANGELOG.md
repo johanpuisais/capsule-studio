@@ -2,6 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.1] - 2026-12-05
+
+### Modèles
+- Fin de l’offre gratuite S2.1 Pro : quand les générations payantes sont autorisées, une demande sur le modèle gratuit passe automatiquement sur S2.1 Pro payant (Studio, propositions, agent).
+- Mode autonome de l’agent : modèles payants permis (S2.1 Pro et Drama 3), toujours dans les budgets fixés par le propriétaire.
+
+### Studio
+- Palette de balises alignée sur le guide : familles en couleur, recherche, « +N » par famille.
+
+### Divers
+- Tests indépendants de la date du jour.
+
 ## [1.0.0] - 2026-11
 
 Première version publique.

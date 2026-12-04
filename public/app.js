@@ -188,7 +188,8 @@ async function loadCaps() {
       h('a', { href: '#/reglages' }, 'Réglages'), ' (ou corrigez la date si Fish Audio a prolongé l’offre). ',
       h('a', { href: offer.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Conditions'));
   }
-  if (!modelInfo(S.modelKey)) S.modelKey = S.caps.defaultModelKey;
+  // Modèle mémorisé inconnu ou bloqué (ex. offre gratuite terminée) : on prend le modèle par défaut du serveur
+  if (!modelInfo(S.modelKey) || !modelInfo(S.modelKey).allowed) S.modelKey = S.caps.defaultModelKey;
   if (S.caps.serverOutdated) {
     key.className = 'pill danger';
     key.textContent = 'Serveur à relancer';

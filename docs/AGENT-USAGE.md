@@ -64,7 +64,7 @@ Réponse `201` : `{ "id": "prp_…", "state": "proposed", "reviewUrl": "…" }`.
 
 - `deliveryInstruction` est le ton de départ, placé devant le texte (`[calm]`, `[excited]`, ou une description libre en anglais). Les crochets sont ajoutés s'ils manquent : `calm` devient `[calm]`. Tout le contenu reste dans une seule balise, jamais lu à voix haute.
 - Des balises peuvent aussi figurer **dans** `spokenText`, à l'endroit où elles doivent agir : `C'est fini. [break] [laughing] Enfin presque.` Liste complète des balises et conseils d'écriture (monologue, dialogue) : voir `docs/guide-balises.md`.
-- `requestedModelKey` : uniquement `s21_free`, `s21_paid` ou `drama3` (clés internes, jamais un identifiant fournisseur). Seule `s21_free` est utilisable par défaut.
+- `requestedModelKey` : uniquement `s21_free`, `s21_paid` ou `drama3` (clés internes, jamais un identifiant fournisseur). `s21_free` par défaut ; une fois l'offre gratuite terminée, si le propriétaire a autorisé le payant, `s21_free` bascule automatiquement sur `s21_paid`.
 - Limite : 5 000 octets UTF-8 pour le texte final (indication comprise).
 - `409 revision_conflict` : le segment a changé, relire le projet et reproposer.
 
@@ -120,7 +120,7 @@ curl -s -X POST http://127.0.0.1:8746/api/v1/generations \
 
 ## Mode autonome
 
-Quand `agentAutonomy.enabled` vaut `true`, l'agent n'a plus besoin du propriétaire pour produire. Toujours interdit : modèle payant (`403 agent_paid`), création, import ou archivage de voix, archivage de projets ou de segments, réglages, budgets, jeton. Plafond quotidien propre à l'agent (`429 agent_quota`). Mode coupé : `403 autonomy_off` (repasser par les propositions).
+Quand `agentAutonomy.enabled` vaut `true`, l'agent n'a plus besoin du propriétaire pour produire. Modèle : S2.1 gratuit, ou S2.1 payant si le propriétaire l'a autorisé (dans ses budgets). Toujours interdit : Drama 3 (`403 agent_paid`), création, import ou archivage de voix, archivage de projets ou de segments, réglages, budgets, jeton. Plafond quotidien propre à l'agent (`429 agent_quota`). Mode coupé : `403 autonomy_off` (repasser par les propositions).
 
 Parcours complet d'un dialogue (corps JSON en UTF-8, via `--data-binary @fichier.json` sous Windows) :
 

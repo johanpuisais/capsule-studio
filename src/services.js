@@ -40,9 +40,17 @@ function str(value, { max, field, required = false }) {
 
 export function createServices({ store, config, fish, audioStore, now = () => new Date() }) {
   // ---------- Mode autonome de l'agent ----------
-  // Activé par le propriétaire : l'agent peut alors créer et générer seul, sur le modèle gratuit uniquement,
-  // dans un plafond quotidien qui lui est propre. Voix, réglages, budgets et jeton restent réservés au propriétaire.
+  // Activé par le propriétaire : l'agent peut alors créer et générer seul (S2.1 gratuit, ou S2.1 payant si le
+  // propriétaire l'a autorisé, dans ses budgets ; jamais Drama 3), dans un plafond quotidien qui lui est propre.
+  // Voix, réglages, budgets et jeton restent réservés au propriétaire.
   const autonomy = () => ({ enabled: false, dailyLimit: 100, ...(store.data.agentAutonomy ?? {}) });
+
+  // Offre gratuite terminée + payant autorisé : s21_free bascule tout seul sur s21_paid (même voix, même rendu)
+  function effectiveModelKey(key) {
+    if (key !== 's21_free') return key;
+    if (modelAvailability('s21_free', config, now()).allowed) return key;
+    return modelAvailability('s21_paid', config, now()).allowed ? 's21_paid' : key;
+  }
 
   function requireOwnerOrAutonomous(actor) {
     if (isOwner(actor)) return;
@@ -297,7 +305,7 @@ export function createServices({ store, config, fish, audioStore, now = () => ne
       instanceLabel: config.instanceLabel || null,
       fishConfigured: Boolean(fish.configured),
       models: publicModels(config, now()),
-      defaultModelKey: DEFAULT_MODEL_KEY,
+      defaultModelKey: effectiveModelKey(DEFAULT_MODEL_KEY),
       intents: INTENTS,
       audio: AUDIO_PARAMS,
       freeOffer: freeOfferState(config, now()),
@@ -719,7 +727,7 @@ export function createServices({ store, config, fish, audioStore, now = () => ne
     const spokenText = str(body?.spokenText, { max: 6000, field: 'spokenText', required: true });
     const deliveryInstruction = str(body?.deliveryInstruction, { max: 300, field: 'deliveryInstruction' });
     checkBytes(buildFinalText(spokenText, deliveryInstruction));
-    const requestedModelKey = body?.requestedModelKey ?? DEFAULT_MODEL_KEY;
+    const requestedModelKey = effectiveModelKey(body?.requestedModelKey ?? DEFAULT_MODEL_KEY);
     if (!getModel(requestedModelKey)) throw new AppError(400, 'unknown_model', 'Clé de modèle inconnue.');
     const voiceId = body?.voiceId || null;
     if (voiceId) must('voices', voiceId, 'Voix');
@@ -817,7 +825,7 @@ export function createServices({ store, config, fish, audioStore, now = () => ne
   }
 
   function createPlan(actor, body) {
-    const modelKey = body?.modelKey ?? DEFAULT_MODEL_KEY;
+    const modelKey = effectiveModelKey(body?.modelKey ?? DEFAULT_MODEL_KEY);
     const c = computePlan({ segmentId: body?.segmentId, revisionId: body?.revisionId, instruction: body?.instruction, voiceId: body?.voiceId, modelKey, audio: body?.audio });
     assertModelAllowed(c.model, c.costEstimateUsd);
     if (body?.proposalId) must('proposals', body.proposalId, 'Proposition');
@@ -872,7 +880,8 @@ export function createServices({ store, config, fish, audioStore, now = () => ne
     }
     const model = getModel(plan.modelKey);
     assertModelAllowed(model, plan.costEstimateUsd);
-    if (actor.role === 'agent' && model.paid) throw new AppError(403, 'agent_paid', 'En mode autonome, l’agent n’utilise que le modèle gratuit (s21_free).');
+    // L'agent peut utiliser S2.1 payant (budgets du propriétaire), jamais Drama 3
+    if (actor.role === 'agent' && model.paid && model.key !== 's21_paid') throw new AppError(403, 'agent_paid', 'En mode autonome, l’agent n’utilise que S2.1 (s21_free ou s21_paid).');
     // Réservation atomique : quota quotidien et budget payant
     store.tx((db) => {
       if (countToday(db) >= config.maxGenerationsPerDay) {

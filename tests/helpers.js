@@ -95,8 +95,9 @@ export function tempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'capsule-test-'));
 }
 
+// Offre gratuite fixée loin dans le futur : les tests ne dépendent pas de la date du jour
 export function testConfig(extra = {}) {
-  return loadConfig({ DATA_DIR: tempDir(), PORT: '0', FISH_API_KEY: SENTINEL_KEY, CAPSULE_AGENT_TOKEN: '', LAN: 'false', ...extra });
+  return loadConfig({ DATA_DIR: tempDir(), PORT: '0', FISH_API_KEY: SENTINEL_KEY, CAPSULE_AGENT_TOKEN: '', LAN: 'false', FREE_OFFER_END_DATE: '2099-12-31', ...extra });
 }
 
 // Application complète en mémoire, sans écoute réseau

@@ -421,13 +421,20 @@ test('mode autonome : désactivé par défaut, puis création et génération pa
   const plan2 = services.createPlan(AGENT, { segmentId: s2.id, voiceId: voice.id, modelKey: 's21_free' });
   assert.throws(() => services.approvePlan(AGENT, plan2.id), (e) => e.code === 'agent_quota');
   services.approvePlan(OWNER, plan2.id);
-  // Modèle payant refusé à l'agent, même quand le propriétaire l'a autorisé pour lui-même
-  const paidApp = makeApp({ config: testConfig({ ALLOW_PAID_GENERATION: 'true', PAID_BUDGET_TOTAL_USD: '5', PAID_MAX_PER_REQUEST_USD: '1' }) });
+  // S2.1 payant permis à l'agent quand le propriétaire l'a autorisé ; Drama 3 refusé
+  const paidApp = makeApp({ config: testConfig({ ALLOW_PAID_GENERATION: 'true', PAID_BUDGET_TOTAL_USD: '5', PAID_MAX_PER_REQUEST_USD: '1', ENABLE_DRAMA3: 'true' }) });
   const ps = await seed(paidApp.services);
   paidApp.services.setAgentAutonomy(OWNER, { enabled: true });
   const paid = paidApp.services.createPlan(AGENT, { segmentId: ps.segment.id, voiceId: ps.voice.id, modelKey: 's21_paid' });
-  assert.throws(() => paidApp.services.approvePlan(AGENT, paid.id), (e) => e.code === 'agent_paid');
-  paidApp.services.approvePlan(OWNER, paid.id);
+  paidApp.services.approvePlan(AGENT, paid.id);
+  const drama = paidApp.services.createPlan(AGENT, { segmentId: ps.segment.id, voiceId: ps.voice.id, modelKey: 'drama3' });
+  assert.throws(() => paidApp.services.approvePlan(AGENT, drama.id), (e) => e.code === 'agent_paid');
+  // Offre gratuite terminée : s21_free demandé bascule tout seul sur s21_paid
+  const lateApp = makeApp({ config: testConfig({ ALLOW_PAID_GENERATION: 'true', PAID_BUDGET_TOTAL_USD: '5', PAID_MAX_PER_REQUEST_USD: '1', FREE_OFFER_END_DATE: '2000-01-01' }) });
+  const ls = await seed(lateApp.services);
+  const late = lateApp.services.createPlan(AGENT, { segmentId: ls.segment.id, voiceId: ls.voice.id, modelKey: 's21_free' });
+  assert.equal(late.modelKey, 's21_paid');
+  assert.equal(lateApp.services.capabilities().defaultModelKey, 's21_paid');
   // Voix et réglages restent au propriétaire, même en mode autonome
   await assert.rejects(services.importVoice(AGENT, { name: 'x', referenceId: 'voix-test-1', rightsConfirmed: true }), (e) => e.status === 403);
   assert.throws(() => services.archiveSegment(AGENT, s2.id), (e) => e.status === 403);

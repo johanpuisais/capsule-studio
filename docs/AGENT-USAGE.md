@@ -120,7 +120,7 @@ curl -s -X POST http://127.0.0.1:8746/api/v1/generations \
 
 ## Mode autonome
 
-Quand `agentAutonomy.enabled` vaut `true`, l'agent n'a plus besoin du propriétaire pour produire. Modèle : S2.1 gratuit, ou S2.1 payant si le propriétaire l'a autorisé (dans ses budgets). Toujours interdit : Drama 3 (`403 agent_paid`), création, import ou archivage de voix, archivage de projets ou de segments, réglages, budgets, jeton. Plafond quotidien propre à l'agent (`429 agent_quota`). Mode coupé : `403 autonomy_off` (repasser par les propositions).
+Quand `agentAutonomy.enabled` vaut `true`, l'agent n'a plus besoin du propriétaire pour produire. Modèle : S2.1 gratuit, ou modèles payants (S2.1 et Drama 3) quand le propriétaire les a autorisés, dans ses budgets. Toujours interdit : création, import ou archivage de voix, archivage de projets ou de segments, réglages, budgets, jeton. Plafond quotidien propre à l'agent (`429 agent_quota`). Mode coupé : `403 autonomy_off` (repasser par les propositions).
 
 Parcours complet d'un dialogue (corps JSON en UTF-8, via `--data-binary @fichier.json` sous Windows) :
 
@@ -150,7 +150,7 @@ Règles :
 
 ## Erreurs
 
-Toutes les erreurs ont la forme `{ "error": { "code": "…", "message": "…" } }`. Codes utiles : `unauthenticated` (401), `forbidden` (403), `autonomy_off` / `agent_paid` (403), `not_found` (404), `revision_conflict` / `obsolete` / `stale_plan` (409), `daily_quota` / `agent_quota` (429), `model_blocked` (403), `invalid_encoding` (400).
+Toutes les erreurs ont la forme `{ "error": { "code": "…", "message": "…" } }`. Codes utiles : `unauthenticated` (401), `forbidden` (403), `autonomy_off` (403), `not_found` (404), `revision_conflict` / `obsolete` / `stale_plan` (409), `daily_quota` / `agent_quota` (429), `model_blocked` (403), `invalid_encoding` (400).
 
 ## Export
 

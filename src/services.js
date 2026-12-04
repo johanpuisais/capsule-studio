@@ -40,8 +40,8 @@ function str(value, { max, field, required = false }) {
 
 export function createServices({ store, config, fish, audioStore, now = () => new Date() }) {
   // ---------- Mode autonome de l'agent ----------
-  // Activé par le propriétaire : l'agent peut alors créer et générer seul (S2.1 gratuit, ou S2.1 payant si le
-  // propriétaire l'a autorisé, dans ses budgets ; jamais Drama 3), dans un plafond quotidien qui lui est propre.
+  // Activé par le propriétaire : l'agent peut alors créer et générer seul (S2.1 gratuit, ou modèles payants — S2.1 et Drama 3 — si le
+  // propriétaire l'a autorisé, dans ses budgets), dans un plafond quotidien qui lui est propre.
   // Voix, réglages, budgets et jeton restent réservés au propriétaire.
   const autonomy = () => ({ enabled: false, dailyLimit: 100, ...(store.data.agentAutonomy ?? {}) });
 
@@ -880,8 +880,6 @@ export function createServices({ store, config, fish, audioStore, now = () => ne
     }
     const model = getModel(plan.modelKey);
     assertModelAllowed(model, plan.costEstimateUsd);
-    // L'agent peut utiliser S2.1 payant (budgets du propriétaire), jamais Drama 3
-    if (actor.role === 'agent' && model.paid && model.key !== 's21_paid') throw new AppError(403, 'agent_paid', 'En mode autonome, l’agent n’utilise que S2.1 (s21_free ou s21_paid).');
     // Réservation atomique : quota quotidien et budget payant
     store.tx((db) => {
       if (countToday(db) >= config.maxGenerationsPerDay) {
